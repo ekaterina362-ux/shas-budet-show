@@ -1,0 +1,333 @@
+ 
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Щас будет шоу!</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+min-height:100vh;
+background:radial-gradient(ellipse at top,#30205a,#100d23 55%,#090817);
+color:#fff;
+font-family:Arial,sans-serif;
+}
+main{
+max-width:760px;
+margin:auto;
+padding:28px 20px;
+}
+.brand{
+font-size:30px;
+font-weight:900;
+letter-spacing:-1px;
+margin:20px 0 30px;
+}
+.brand span{color:#a990ff}
+small{color:#bdb2dc}
+h1{font-size:clamp(28px,6vw,48px)}
+h2{font-size:26px}
+p{line-height:1.6;color:#d4cce9}
+.card{
+background:linear-gradient(145deg,#282043,#17142b);
+border:1px solid #65518f;
+border-radius:24px;
+padding:24px;
+margin:18px 0;
+}
+.poster{
+background:radial-gradient(ellipse,#6542a8,#211638);
+border-radius:18px;
+padding:35px 10px;
+text-align:center;
+margin-bottom:20px;
+}
+.year{
+font-size:clamp(65px,16vw,110px);
+font-weight:900;
+color:#d5c1ff;
+text-shadow:0 0 30px #a855f7;
+}
+.tag{
+color:#72e8ff;
+font-size:12px;
+letter-spacing:2px;
+font-weight:bold;
+}
+button{
+width:100%;
+border:0;
+border-radius:15px;
+padding:17px;
+margin:7px 0;
+font-size:16px;
+font-weight:bold;
+cursor:pointer;
+color:white;
+background:linear-gradient(100deg,#7445d9,#9b60ed);
+}
+button.secondary{
+background:#242039;
+border:1px solid #504467;
+}
+button:active{transform:scale(.98)}
+input,select{
+width:100%;
+padding:15px;
+margin:7px 0;
+border:1px solid #645482;
+border-radius:12px;
+background:#18142b;
+color:white;
+font-size:16px;
+}
+.timer{
+font-size:70px;
+text-align:center;
+font-weight:bold;
+color:#77eaff;
+font-variant-numeric:tabular-nums;
+}
+.video{
+aspect-ratio:16/9;
+display:grid;
+place-items:center;
+background:#0b0916;
+border:1px dashed #77669c;
+border-radius:16px;
+text-align:center;
+color:#bdb2dc;
+padding:15px;
+}
+.score{
+display:flex;
+align-items:center;
+justify-content:space-between;
+gap:12px;
+padding:12px 0;
+border-bottom:1px solid #433653;
+}
+.score button{width:auto;padding:10px 18px}
+.footer{
+text-align:center;
+color:#9186ac;
+font-size:12px;
+margin:25px 0;
+}
+</style>
+</head>
+<body>
+<main>
+<div class="brand">Щас будет <span>шоу!</span></div>
+<div id="app"></div>
+<div class="footer">ЩАС БУДЕТ ШОУ! • ДЕМО 0.1</div>
+</main>
+<script>
+const app=document.getElementById('app');
+let players=[];
+let round=0;
+let seconds=10;
+let timer=null;
+
+const rounds=[
+{
+title:'Сдать своих',
+task:'Кто из вашей компании способен опоздать даже на собственную свадьбу?',
+time:15
+},
+{
+title:'Что было дальше?!',
+task:'Посмотрите начало ролика и придумайте самую смешную концовку.',
+time:30,
+video:true
+},
+{
+title:'Оправдайся за 10 секунд',
+task:'Объясни начальнику, почему ты пришёл на работу в халате и с половником.',
+time:10
+},
+{
+title:'Продай эту хрень',
+task:'Продай остальным невидимые носки за миллион рублей.',
+time:30
+},
+{
+title:'Переговоры с инопланетянами',
+task:'Объясни инопланетянину, зачем люди покупают абонемент в спортзал и не ходят туда.',
+time:30
+},
+{
+title:'Секретные предсказания 2027',
+task:'Придумай самое неожиданное предсказание для игрока справа.',
+time:20
+}
+];
+
+function stopTimer(){
+clearInterval(timer);
+timer=null;
+}
+
+function home(){
+stopTimer();
+app.innerHTML=`
+<div class="tag">НОВОГОДНЯЯ ПРЕМЬЕРА</div>
+<div class="card">
+<div class="poster">
+<div class="year">2027</div>
+<h2>Допуск получен?</h2>
+</div>
+<small>18+ • 3–12 игроков</small>
+<h2>Вечеринка без тамады</h2>
+<p>Безумные задания, неожиданные повороты и проверка вашей компании на чувство юмора.</p>
+<button onclick="setup()">▶ Попробовать бесплатно</button>
+</div>
+<button class="secondary" onclick="catalog()">Каталог шоу</button>
+<button class="secondary" onclick="tvMode()">Играть на большом экране</button>
+`;
+}
+
+function catalog(){
+app.innerHTML=`
+<h1>Каталог шоу</h1>
+<div class="card">
+<div class="tag">ДЕМО-ВЕРСИЯ</div>
+<h2>2027. Допуск получен?</h2>
+<p>Шесть тестовых игровых раундов.</p>
+<button onclick="setup()">Играть</button>
+</div>
+<button class="secondary" onclick="home()">Назад</button>
+`;
+}
+
+function tvMode(){
+app.innerHTML=`
+<h1>Большой экран</h1>
+<div class="card">
+<p>Откройте ссылку на игру в браузере телевизора или включите повтор экрана телефона.</p>
+<p>Для удобства поверните телефон горизонтально.</p>
+<button onclick="setup()">Начать игру</button>
+</div>
+<button class="secondary" onclick="home()">Назад</button>
+`;
+}
+
+function setup(){
+stopTimer();
+app.innerHTML=`
+<h1>Кто сегодня в игре?</h1>
+<div class="card">
+<label>Количество игроков</label>
+<select id="count" onchange="makeInputs()">
+${Array.from({length:10},(_,i)=>
+'<option value="'+(i+3)+'">'+(i+3)+'</option>'
+).join('')}
+</select>
+<div id="names"></div>
+<button onclick="startGame()">Начать шоу!</button>
+</div>
+<button class="secondary" onclick="home()">Назад</button>
+`;
+makeInputs();
+}
+
+function makeInputs(){
+const count=Number(document.getElementById('count').value);
+document.getElementById('names').innerHTML=
+Array.from({length:count},(_,i)=>
+'<input maxlength="30" class="player" placeholder="Игрок '+(i+1)+'">'
+).join('');
+}
+
+function startGame(){
+players=Array.from(document.querySelectorAll('.player')).map((el,i)=>({
+name:el.value.trim()||'Игрок '+(i+1),
+score:0
+}));
+round=0;
+showRound();
+}
+
+function showRound(){
+stopTimer();
+if(round>=rounds.length){finish();return}
+const r=rounds[round];
+seconds=r.time;
+app.innerHTML=`
+<div class="tag">РАУНД ${round+1} ИЗ ${rounds.length}</div>
+<h1>${r.title}</h1>
+<div class="card">
+${r.video?'<div class="video">▶ Здесь будет видеоролик шоу</div>':''}
+<h2>${r.task}</h2>
+<div class="timer" id="clock">${seconds}</div>
+<button onclick="startTimer()">Запустить таймер</button>
+<button class="secondary" onclick="resetTimer()">Сбросить таймер</button>
+</div>
+<div class="card">
+<h2>Начислить баллы</h2>
+<div id="scores"></div>
+</div>
+<button onclick="round++;showRound()">Следующий раунд →</button>
+<button class="secondary" onclick="home()">В главное меню</button>
+`;
+renderScores();
+}
+
+function startTimer(){
+if(timer||seconds<=0)return;
+timer=setInterval(()=>{
+seconds--;
+document.getElementById('clock').textContent=seconds;
+if(seconds<=0){
+stopTimer();
+document.getElementById('clock').textContent='СТОП!';
+}
+},1000);
+}
+
+function resetTimer(){
+stopTimer();
+seconds=rounds[round].time;
+document.getElementById('clock').textContent=seconds;
+}
+
+function renderScores(){
+const area=document.getElementById('scores');
+area.replaceChildren();
+players.forEach((p,i)=>{
+const row=document.createElement('div');
+row.className='score';
+const name=document.createElement('span');
+name.textContent=p.name+' — '+p.score;
+const btn=document.createElement('button');
+btn.textContent='+1';
+btn.onclick=()=>{players[i].score++;renderScores()};
+row.append(name,btn);
+area.append(row);
+});
+}
+
+function finish(){
+stopTimer();
+const sorted=[...players].sort((a,b)=>b.score-a.score);
+app.innerHTML=`
+<div class="tag">ФИНАЛ ШОУ</div>
+<h1>🏆 Допуск получен!</h1>
+<div class="card" id="results"></div>
+<button onclick="setup()">Играть ещё раз</button>
+<button class="secondary" onclick="home()">Главное меню</button>
+`;
+const results=document.getElementById('results');
+sorted.forEach((p,i)=>{
+const line=document.createElement('h2');
+line.textContent=(i+1)+'. '+p.name+' — '+p.score+' баллов';
+results.append(line);
+});
+}
+
+home();
+</script>
+</body>
+</html>
