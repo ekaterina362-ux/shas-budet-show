@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Щас будет шоу! — тест</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#39205f,#10091f 70%);color:#fff;font:18px system-ui;min-height:100vh}
+main{max-width:950px;margin:auto;padding:20px}
+header{color:#eac67b;font-weight:800;letter-spacing:2px}
+h1{font-size:clamp(28px,5vw,48px)}
+section{background:#211538;border:1px solid #73548d;border-radius:20px;padding:20px;margin:16px 0}
+button,input,select{font:inherit;border-radius:12px;padding:12px;margin:5px 0;width:100%;border:1px solid #8863ae}
+button{background:#7544bd;color:white;font-weight:700;cursor:pointer}
+button.alt{background:#302343}
+input,select{background:#160e28;color:white}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+.clock{text-align:center;font-size:64px;color:#8cecff;font-weight:800}
+.cards button{height:150px;background:linear-gradient(145deg,#59218a,#220d40);border:2px solid #eac67b;color:#eac67b;font-size:36px}
+.muted{color:#cbbbdc;font-size:14px}
+label{display:block;padding:8px}
+label input{width:auto}
+button:disabled{opacity:.5}
+</style>
+<main>
+<header>ЩАС БУДЕТ ШОУ!</header>
+<p class="muted">Технический тест • демонстрационные задания</p>
+<div id="app"></div>
+</main>
+<script>
+const app=document.querySelector('#app'),key='show-test-v1';
+let s=null,t=null;
+const titles=[
+'Сдать своих',
+'Что было дальше?!',
+'Оправдайся за 10 секунд',
+'Продай эту хрень',
+'Переговоры с инопланетянами',
+'Секретные предсказания 2027'
+];
+const rules=[
+'На счёт три покажите на человека. Отметьте лидеров голосования.',
+'Выберите вариант, затем откройте ответ и отметьте угадавших.',
+'Придумай оправдание за 10 секунд. Большинство решает.',
+'Продай товар за 20 секунд. Большинство решает.',
+'Объясни понятие за 20 секунд без запрещённых слов.',
+'Выбери одну из трёх карт. Баллы не начисляются.'
+];
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function stop(){
+clearInterval(t);
+t=null
+}
+function save(){
+try{localStorage.setItem(key,JSON.stringify(s))}catch(e){}
+}
+function draw(x){
+stop();
+app.innerHTML=x
+}
+function btn(text,fn,alt=false){
+return `<button class="${alt?'alt':''}" onclick="${fn}">${text}</button>`
+}
+function home(){
+draw('<h1>2027. Допуск получен?</h1><section><p>3–12 игроков • 6 раундов</p>'+btn('Новая игра','setup()')+(localStorage.getItem(key)?btn('Продолжить','resume()',true):'')+'</section>')
+}
+function setup(){
+draw('<h1>Участники</h1><section><select id="n" onchange="names()">'+Array.from({length:10},(_,i)=>`<option>${i+3}</option>`).join('')+'</select><div id="names"></div><select id="mode"><option value="-1">Экспресс</option><option value="0" selected>Классика</option><option value="1">Полный отрыв</option></select>'+btn('Начать','start()')+'</section>');
+names()
+}
+function names(){
+let old=[...document.querySelectorAll('.name')].map(e=>e.value);
+document.querySelector('#names').innerHTML=Array.from({length:+document.querySelector('#n').value},(_,i)=>`<input class="name" maxlength="30" placeholder="Игрок ${i+1}" value="${esc(old[i]||'')}">`).join('')
+}
+function shuffle(a){
+for(let i=a.length-1;i>0;i--){
+let j=Math.floor(Math.random()*(i+1));
+[a[i],a[j]]=[a[j],a[i]]
+}
+return a
+}
+function start(){
+let p=[...document.querySelectorAll('.name')].map((e,i)=>({name:e.value.trim()||'Игрок '+(i+1),score:0})),
+n=p.length,
+m=+document.querySelector('#mode').value,
+b=n===3?4:n<=5?3:n<=8?2:1,
+k=Math.max(1,Math.min(Math.floor(30/n),b+m));
+s={
+p,r:0,i:0,stage:'intro',time:0,
+counts:[15,7,n*k,n*k,n*k,n],
+decks:[45,10,30,30,30,50].map(n=>shuffle(Array.from({length:n},(_,i)=>i+1))),
+revealed:false,selected:[]
+};
+render()
+}
+function resume(){
+try{
+s=JSON.parse(localStorage.getItem(key));
+render()
+}catch(e){home()}
+}
+function intro(){
+s.stage='intro';
+render()
+}
+function begin(){
+s.stage='task';
+s.time=[0,0,10,20,20,0][s.r];
+s.revealed=false;
+s.selected=[];
+render()
+}
+function next(){
+s.i++;
+if(s.i>=s.counts[s.r]){
+s.r++;
+s.i=0;
+s.stage=s.r===6?'finish':'intro';
+render()
+}else begin()
+}
+function award(ok){
+if(ok)s.p[s.i%s.p.length].score++;
+next()
+}
+function mark(i){
+let a=s.selected;
+a.includes(i)?a.splice(a.indexOf(i),1):a.push(i);
+save()
+}
+function score(){
+s.selected.forEach(i=>s.p[i].score++);
+next()
+}
+function reveal(){
+s.revealed=true;
+render()
+}
+function timer(){
+if(t||s.time<=0)return;
+let end=Date.now()+s.time*1000;
+t=setInterval(()=>{
+s.time=Math.max(0,Math.ceil((end-Date.now())/1000));
+document.querySelector('#clock').textContent=s.time||'СТОП';
+save();
+if(!s.time){
+stop();
+try{
+let a=new(window.AudioContext||window.webkitAudioContext),
+o=a.createOscillator();
+o.connect(a.destination);
+o.start();
+o.stop(a.currentTime+.25)
+}catch(e){}
+}
+},100)
+}
+function reset(){
+s.time=[0,0,10,20,20,0][s.r];
+render()
+}
+function render(){
+save();
+if(s.stage==='finish'){
+let max=Math.max(...s.p.map(p=>p.score));
+draw('<h1>Допуск получен!</h1><section><h2>Победители: '+s.p.filter(p=>p.score===max).map(p=>esc(p.name)).join(', ')+'</h2>'+s.p.map(p=>'<p>'+esc(p.name)+' — '+p.score+'</p>').join('')+'</section>'+btn('Главное меню','home()'));
+return
+}
+let r=s.r,id=s.decks[r][s.i],
+head=`<p class="muted">Раунд ${r+1}/6 • ${s.i+1}/${s.counts[r]}</p><h1>${titles[r]}</h1>`;
+if(s.stage==='intro'){
+draw(head+'<section>'+rules[r]+btn('Начинаем','begin()')+'</section>'+btn('Выйти с сохранением','home()',true));
+return
+}
+let player=esc(s.p[s.i%s.p.length].name),h='';
+if(r===0||r===1){
+h=`<h2>Тестовое задание №${id}</h2>`+(r===0?'<p>Кто чаще всех опаздывает?</p>':'<p>Демонстрационная видеозагадка (видео не подключено).</p><p>А. Ушёл домой • Б. Позвонил другу • В. Заснул</p>');
+if(r===1&&!s.revealed)
+h+=btn('Открыть ответ','reveal()');
+else h+=(r===1?'<p>Тестовый ответ: В</p>':'<p>Три, два, один!</p>')+s.p.map((p,i)=>`<label><input type="checkbox" onchange="mark(${i})" ${s.selected.includes(i)?'checked':''}> ${esc(p.name)}</label>`).join('')+btn('Начислить баллы и далее','score()')
+}else if(r===5){
+h='<h2>'+player+', выбери карту</h2>'+(s.revealed?'<section>Тестовое предсказание №'+id+'</section>'+btn('Следующий игрок','next()'):'<div class="row cards">'+[1,2,3].map(i=>btn('?','reveal()')).join('')+'</div>')
+}else{
+h=`<h2>${player}</h2><p>Тестовое задание №${id}: ${['','','Почему ты опоздал?','Продай необычный зонтик','Объясни слово «чайник» без слов вода, кипеть, кухня'][r]}</p><div class="clock" id="clock">${s.time||'СТОП'}</div>`+btn('Запустить таймер','timer()')+'<div class="row">'+btn('Пауза','stop()',true)+btn('Сброс','reset()',true)+'</div><div class="row">'+btn('Успех +1','award(true)')+btn('Не получилось','award(false)',true)+'</div>'
+}
+draw(head+'<section>'+h+'</section>'+btn('Пропустить','next()',true)+btn('Выйти с сохранением','home()',true))
+}
+home();
+</script>
+</html>
