@@ -1,491 +1,175 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Щас будет шоу!</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2027. Допуск получен? — демоверсия</title>
 <style>
 *{box-sizing:border-box}
-body{
-margin:0;
-min-height:100vh;
-background:radial-gradient(ellipse at top,#30205a,#100d23 55%,#090817);
-color:#fff;
-font-family:Arial,sans-serif;
-}
-main{max-width:900px;margin:auto;padding:24px 20px}
-.brand{font-size:30px;font-weight:900;margin:15px 0 30px}
-.brand span{color:#ad91ff}
-h1{font-size:clamp(28px,5vw,46px)}
-h2{font-size:25px;line-height:1.35}
-p,li{line-height:1.65;color:#ded6ef}
-.card{
-background:linear-gradient(145deg,#282043,#17142b);
-border:1px solid #65518f;
-border-radius:24px;
-padding:24px;
-margin:18px 0;
-}
-.poster{
-background:radial-gradient(ellipse,#6542a8,#211638);
-border-radius:18px;
-padding:30px 10px;
-text-align:center;
-}
-.year{
-font-size:clamp(65px,16vw,110px);
-font-weight:900;
-color:#d5c1ff;
-text-shadow:0 0 30px #a855f7;
-}
-.tag{color:#72e8ff;font-size:12px;letter-spacing:2px;font-weight:bold}
-small{color:#bdb2dc}
-button{
-width:100%;
-border:0;
-border-radius:15px;
-padding:16px;
-margin:7px 0;
-font-size:16px;
-font-weight:bold;
-cursor:pointer;
-color:white;
-background:linear-gradient(100deg,#7445d9,#9b60ed);
-}
-button.secondary{background:#242039;border:1px solid #504467}
-button:active{transform:scale(.98)}
-input,select{
-width:100%;
-padding:15px;
-margin:7px 0;
-border:1px solid #645482;
-border-radius:12px;
-background:#18142b;
-color:white;
-font-size:16px;
-}
-.timer{
-font-size:clamp(55px,12vw,100px);
-text-align:center;
-font-weight:bold;
-color:#77eaff;
-font-variant-numeric:tabular-nums;
-}
-.video{
-aspect-ratio:16/9;
-display:grid;
-place-items:center;
-background:#0b0916;
-border:1px dashed #77669c;
-border-radius:16px;
-text-align:center;
-color:#bdb2dc;
-padding:15px;
-}
-.score{
-display:flex;
-align-items:center;
-justify-content:space-between;
-gap:10px;
-padding:10px 0;
-border-bottom:1px solid #433653;
-}
-.score button{width:auto;padding:10px 15px}
-.controls{display:flex;gap:8px}
-.footer{text-align:center;color:#9186ac;font-size:12px;margin:25px 0}
-.progress{height:5px;background:#302744;border-radius:8px;overflow:hidden}
-.progress div{height:100%;background:#a78bfa}
+:root{color-scheme:dark;--gold:#ffda8b;--muted:#e4cee9}
+body{margin:0;min-height:100dvh;background:radial-gradient(ellipse at 50% 0%,#56247e,#170b2a 64%);color:#fff7ed;font:17px/1.5 system-ui,sans-serif}
+main{width:min(100% - 28px,920px);margin:auto;padding:clamp(16px,5vh,50px) 0}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+header span,#step{color:var(--gold);font-weight:700}
+section{padding:clamp(18px,4vw,44px);border:1px solid #ac75d8;border-radius:22px;background:#231039;box-shadow:0 12px 50px #10051f;text-align:center}
+h1,h2{font-family:Georgia,serif;line-height:1.04;color:var(--gold);margin:14px 0}
+h1{font-size:clamp(44px,9vw,100px)}
+h2{font-size:clamp(30px,5vw,58px)}
+p{max-width:44ch;margin:12px auto;color:var(--muted)}
+#challenge{font-weight:700;font-size:clamp(22px,4vw,38px);line-height:1.2;color:#fff7ed;margin:20px auto}
+.row{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:22px}
+button,.button{font:inherit;font-weight:750;border:1px solid #ffdd98;border-radius:12px;background:var(--gold);color:#251331;padding:10px 18px;min-height:44px;cursor:pointer;text-decoration:none}
+button.alt{background:#3b2056;border-color:#a882c6;color:#fff7ed}
+button:focus-visible,.button:focus-visible{outline:3px solid white;outline-offset:3px}
+button:disabled{opacity:.6;cursor:default}
+#clock{display:block;color:var(--gold);font:700 clamp(38px,8vh,64px)/1 Georgia,serif;font-variant-numeric:tabular-nums;margin:12px auto}
+#cards button{flex:1;min-width:80px;max-width:170px;min-height:94px;background:linear-gradient(140deg,#692e90,#2d124a);border-color:#e4bc73;color:var(--gold)}
+[hidden]{display:none!important}
+#info{border-top:1px solid #885e9c;margin-top:24px;padding-top:12px}
 </style>
 </head>
 <body>
 <main>
-<div class="brand">Щас будет <span>шоу!</span></div>
-<div id="app"></div>
-<div class="footer">ЩАС БУДЕТ ШОУ! • ДЕМО 0.2</div>
+<header><span>ЩАС БУДЕТ ШОУ!</span><button id="restart" class="alt" hidden>Начать заново</button></header>
+<section id="screen" aria-labelledby="heading"></section>
 </main>
 <script>
-const app=document.getElementById('app');
-let players=[];
-let round=0;
-let seconds=0;
-let timer=null;
-let stage='intro';
-let audio=null;
-const key='shas-show-v02';
+'use strict';
 
-const rounds=[
-{
-title:'Сдать своих',
-rules:'Прочитайте вопрос. На счёт три все одновременно показывают на человека, которому больше всего подходит описание. Игрок, получивший больше всего голосов, получает один балл. При ничьей балл получают все лидеры.',
-task:'Кто из вашей компании способен опоздать даже на собственную свадьбу?',
-time:15
-},
-{
-title:'Что было дальше?!',
-rules:'Посмотрите начало видеоролика. Каждый игрок предлагает свою версию концовки. После этого ведущий показывает настоящую развязку. Компания выбирает самый смешной ответ. Победитель получает один балл.',
-task:'Придумайте самую неожиданную и смешную концовку ролика.',
-time:30,
-video:true
-},
-{
-title:'Оправдайся за 10 секунд',
-rules:'Выберите участника. Он получает нелепую ситуацию и должен придумать убедительное оправдание за десять секунд. Если компания принимает оправдание, игрок получает один балл.',
-task:'Объясни начальнику, почему ты пришёл на работу в халате и с половником.',
-time:10
-},
-{
-title:'Продай эту хрень',
-rules:'Выберите участника. За тридцать секунд он должен прорекламировать абсурдный товар. Если большинство готово его купить, участник получает один балл.',
-task:'Продай остальным невидимые носки за миллион рублей.',
-time:30
-},
-{
-title:'Переговоры с инопланетянами',
-rules:'Выберите участника, который станет представителем человечества. Он должен объяснить инопланетянам странную человеческую привычку. За убедительный или смешной ответ начисляется один балл по решению компании.',
-task:'Объясни инопланетянину, зачем люди покупают абонемент в спортзал и не ходят туда.',
-time:30
-},
-{
-title:'Секретные предсказания 2027',
-rules:'Каждый участник придумывает смешное предсказание для игрока справа. После всех ответов компания голосует за лучшее предсказание. Его автор получает один балл.',
-task:'Придумай самое неожиданное предсказание на 2027 год.',
-time:20
-}
+// Когда появится страница покупки, вставьте её полный HTTPS-адрес.
+const purchaseUrl = '';
+const screen = document.querySelector('#screen');
+const restart = document.querySelector('#restart');
+const predictions = [
+  'В 2027-м кто-то скажет «я на пять минут» и действительно вернётся через пять минут. Запомни этот день.',
+  'В 2027-м ты случайно скажешь тост, который потом будут цитировать на каждом празднике.',
+  'В 2027-м твой самый удачный план начнётся со слов «да ладно, попробуем».'
 ];
+let timerId;
+let sold = false;
 
-function screen(html){
-app.innerHTML=html;
-window.scrollTo(0,0);
-}
-
-function save(){
-try{
-localStorage.setItem(key,JSON.stringify({
-players,round,seconds,stage
-}));
-}catch(e){}
+function show(markup, focus = true) {
+  stopTimer();
+  screen.innerHTML = markup;
+  if (focus) screen.querySelector('#heading').focus();
 }
 
-function load(){
-try{
-const s=JSON.parse(localStorage.getItem(key));
-return s&&Array.isArray(s.players)&&s.players.length>=3?s:null;
-}catch(e){return null}
+function stopTimer() {
+  clearInterval(timerId);
+  timerId = undefined;
 }
 
-function stopTimer(){
-clearInterval(timer);
-timer=null;
+function heading(step, title) {
+  return `<div id="step">${step} из 3</div><h2 id="heading" tabindex="-1">${title}</h2>`;
 }
 
-function sound(){
-try{
-if(!audio)return;
-const o=audio.createOscillator();
-const g=audio.createGain();
-o.connect(g);
-g.connect(audio.destination);
-o.frequency.value=740;
-g.gain.value=.15;
-o.start();
-g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.5);
-o.stop(audio.currentTime+.5);
-}catch(e){}
+function home(focus = true) {
+  restart.hidden = true;
+  sold = false;
+  show(`
+    <h1 id="heading" tabindex="-1">2027.<br>Допуск получен?</h1>
+    <p>Новогодняя игра для компании. Соберитесь у одного экрана и пройдите три испытания комиссии.</p>
+    <div class="row"><button id="start">Попробовать бесплатно</button></div>
+    <p>Около 3–5 минут · от 3 человек</p>
+  `, focus);
+  document.querySelector('#start').onclick = vote;
 }
 
-function home(){
-stopTimer();
-screen(`
-<div class="tag">НОВОГОДНЯЯ ПРЕМЬЕРА</div>
-<div class="card">
-<div class="poster">
-<div class="year">2027</div>
-<h2>Допуск получен?</h2>
-</div>
-<p><small>18+ • 3–12 игроков</small></p>
-<h2>Вечеринка без тамады</h2>
-<p>Безумные задания, неожиданные повороты и проверка вашей компании на чувство юмора.</p>
-<button onclick="intro()">▶ Попробовать бесплатно</button>
-${load()?'<button class="secondary" onclick="resumeGame()">Продолжить сохранённую игру</button>':''}
-</div>
-<button class="secondary" onclick="catalog()">Каталог шоу</button>
-<button class="secondary" onclick="tvMode()">Играть на большом экране</button>
-`);
+function vote() {
+  restart.hidden = false;
+  show(heading(1, 'Сдать своих') + `
+    <p>На счёт три все одновременно показывают на того, кому больше всего подходит вопрос. На себя тоже можно.</p>
+    <p id="challenge">Кто первым скажет «давайте без конкурсов», а потом потребует реванш?</p>
+    <div class="row"><button id="next">Проголосовали</button></div>
+  `);
+  document.querySelector('#next').onclick = sales;
 }
 
-function catalog(){
-screen(`
-<h1>Каталог шоу</h1>
-<div class="card">
-<div class="tag">ДЕМО-ВЕРСИЯ</div>
-<h2>2027. Допуск получен?</h2>
-<p>Шесть тестовых игровых раундов.</p>
-<button onclick="intro()">Играть</button>
-</div>
-<button class="secondary" onclick="home()">Назад</button>
-`);
+function sales() {
+  show(heading(2, 'Продай эту хрень') + `
+    <p>Выберите одного продавца. У него 20 секунд, чтобы убедить остальных купить товар.</p>
+    <p id="challenge">Будильник, который первым сдаётся и говорит: «Ладно, спи».</p>
+    <output id="clock" aria-label="Секунд осталось">20</output>
+    <p id="timerStatus" role="status"></p>
+    <div class="row" id="timerControls"><button id="startTimer">Запустить таймер</button></div>
+    <div class="row" id="verdict" hidden><button id="yes">Берём!</button><button id="no" class="alt">Не берём</button></div>
+  `);
+  const clock = document.querySelector('#clock');
+  const start = document.querySelector('#startTimer');
+  start.onclick = () => {
+    start.disabled = true;
+    const end = Date.now() + 20000;
+    timerId = setInterval(() => {
+      const remaining = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+      clock.value = remaining;
+      if (remaining === 0) {
+        stopTimer();
+        document.querySelector('#timerStatus').textContent = 'Время вышло. Компания, покупаем?';
+        document.querySelector('#timerControls').hidden = true;
+        document.querySelector('#verdict').hidden = false;
+        document.querySelector('#yes').focus();
+      }
+    }, 100);
+  };
+  document.querySelector('#yes').onclick = () => { sold = true; cards(); };
+  document.querySelector('#no').onclick = () => { sold = false; cards(); };
 }
 
-function tvMode(){
-screen(`
-<h1>Большой экран</h1>
-<div class="card">
-<p>Откройте ссылку на игру в браузере телевизора или включите повтор экрана телефона.</p>
-<p>При трансляции с телефона поверните его горизонтально.</p>
-<button onclick="intro()">Начать игру</button>
-</div>
-<button class="secondary" onclick="home()">Назад</button>
-`);
+function cards() {
+  show(heading(3, 'Секретное предсказание') + `
+    <p>Выберите одну карточку от имени всей компании.</p>
+    <div class="row" id="cards">
+      <button data-card="0">Карта 1</button>
+      <button data-card="1">Карта 2</button>
+      <button data-card="2">Карта 3</button>
+    </div>
+    <p id="challenge" tabindex="-1" hidden></p>
+    <div class="row"><button id="finish" hidden>Посмотреть итог</button></div>
+  `);
+  const shuffled = [...predictions];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  document.querySelectorAll('[data-card]').forEach(button => {
+    button.onclick = () => {
+      const prediction = document.querySelector('#challenge');
+      prediction.textContent = shuffled[Number(button.dataset.card)];
+      prediction.hidden = false;
+      document.querySelector('#cards').hidden = true;
+      document.querySelector('#finish').hidden = false;
+      prediction.focus();
+    };
+  });
+  document.querySelector('#finish').onclick = finish;
 }
 
-function intro(){
-screen(`
-<div class="tag">ДОБРО ПОЖАЛОВАТЬ</div>
-<h1>Готовы получить допуск в 2027?</h1>
-<div class="card">
-<div class="video">Здесь будет приветственное видео Деда Мороза</div>
-<h2>Внимание, кандидаты!</h2>
-<p>В этом году просто так в 2027-й не пропускают. Вам предстоит пройти шесть испытаний и доказать, что с чувством юмора у вас всё в порядке.</p>
-<button onclick="rules()">Узнать правила →</button>
-</div>
-<button class="secondary" onclick="home()">Назад</button>
-`);
+function finish() {
+  show(`
+    <h2 id="heading" tabindex="-1">Демо пройдено!</h2>
+    <p id="challenge">${sold ? 'Комиссия одобрила сделку.' : 'Комиссия отправила товар на доработку.'}</p>
+    <div id="info">
+      <h2>Полная игра</h2>
+      <p>Шесть раундов для 3–12 игроков, видеозадания, личные предсказания и именные дипломы в финале.</p>
+      <div class="row" id="purchase"></div>
+      <div class="row"><button class="alt" id="again">Сыграть ещё раз</button></div>
+    </div>
+  `);
+  const purchase = document.querySelector('#purchase');
+  if (purchaseUrl.startsWith('https://')) {
+    const link = document.createElement('a');
+    link.className = 'button';
+    link.href = purchaseUrl;
+    link.textContent = 'Купить полную игру';
+    purchase.append(link);
+  } else {
+    purchase.textContent = 'Продажи полной версии скоро откроются.';
+  }
+  document.querySelector('#again').onclick = () => home();
 }
 
-function rules(){
-screen(`
-<div class="tag">ИНСТРУКТАЖ</div>
-<h1>Как играть?</h1>
-<div class="card">
-<ol>
-<li>Соберите компанию от 3 до 12 человек.</li>
-<li>Выберите одного человека, который будет нажимать кнопки и начислять баллы.</li>
-<li>Перед каждым раундом прочитайте или прослушайте правила.</li>
-<li>Выполняйте задания и следите за таймером.</li>
-<li>Начисляйте баллы по правилам конкретного раунда.</li>
-<li>Побеждает участник, набравший больше всего баллов. При равном счёте победителей несколько.</li>
-</ol>
-<p>Любое задание можно пропустить. Главное — чтобы всем было весело!</p>
-<button onclick="setup()">Всё понятно! →</button>
-</div>
-<button class="secondary" onclick="intro()">Назад</button>
-`);
-}
-
-function setup(){
-stopTimer();
-screen(`
-<h1>Кто сегодня в игре?</h1>
-<div class="card">
-<label>Количество игроков</label>
-<select id="count" onchange="makeInputs()">
-${Array.from({length:10},(_,i)=>
-'<option value="'+(i+3)+'">'+(i+3)+'</option>'
-).join('')}
-</select>
-<div id="names"></div>
-<button onclick="startGame()">Начать шоу!</button>
-</div>
-<button class="secondary" onclick="rules()">Назад к правилам</button>
-`);
-makeInputs();
-}
-
-function makeInputs(){
-const old=Array.from(document.querySelectorAll('.player')).map(x=>x.value);
-const count=Number(document.getElementById('count').value);
-document.getElementById('names').innerHTML=
-Array.from({length:count},(_,i)=>
-'<input maxlength="30" class="player" placeholder="Игрок '+(i+1)+'">'
-).join('');
-document.querySelectorAll('.player').forEach((el,i)=>el.value=old[i]||'');
-}
-
-function startGame(){
-if(load()&&!confirm('Начать новую игру? Старый прогресс будет заменён.'))return;
-players=Array.from(document.querySelectorAll('.player')).map((el,i)=>({
-name:el.value.trim()||'Игрок '+(i+1),
-score:0
-}));
-round=0;
-roundIntro();
-}
-
-function header(){
-return `
-<div class="tag">РАУНД ${round+1} ИЗ ${rounds.length}</div>
-<div class="progress"><div style="width:${(round+1)/rounds.length*100}%"></div></div>
-<h1>${rounds[round].title}</h1>
-`;
-}
-
-function roundIntro(){
-stopTimer();
-if(round>=rounds.length){finish();return}
-stage='intro';
-seconds=rounds[round].time;
-save();
-screen(`
-${header()}
-<div class="card">
-<div class="tag">ПРАВИЛА РАУНДА</div>
-<h2>Что нужно делать?</h2>
-<p>${rounds[round].rules}</p>
-<p><small>Время на одну попытку: ${seconds} сек.</small></p>
-<button onclick="showRound()">Все готовы? Начинаем!</button>
-</div>
-<button class="secondary" onclick="home()">Выйти с сохранением</button>
-`);
-}
-
-function showRound(){
-stopTimer();
-stage='task';
-const r=rounds[round];
-save();
-screen(`
-${header()}
-<div class="card">
-${r.video?'<div class="video">Здесь будет начало видеоролика. Пока можно пропустить этот раунд.</div>':''}
-<h2>${r.task}</h2>
-<div class="timer" id="clock">${seconds||'СТОП!'}</div>
-<button onclick="startTimer()">▶ Запустить таймер</button>
-<div class="controls">
-<button class="secondary" onclick="pauseTimer()">Пауза</button>
-<button class="secondary" onclick="resetTimer()">Сброс</button>
-</div>
-<button class="secondary" onclick="showHelp()">Правила раунда</button>
-<p id="help" hidden>${r.rules}</p>
-</div>
-<button onclick="scoreStage()">Завершить раунд →</button>
-<button class="secondary" onclick="home()">Выйти с сохранением</button>
-`);
-}
-
-function showHelp(){
-const h=document.getElementById('help');
-h.hidden=!h.hidden;
-}
-
-function startTimer(){
-if(timer||seconds<=0)return;
-try{
-const AC=window.AudioContext||window.webkitAudioContext;
-if(AC){
-audio=audio||new AC();
-audio.resume().catch(()=>{});
-}
-}catch(e){}
-timer=setInterval(()=>{
-seconds--;
-document.getElementById('clock').textContent=seconds||'СТОП!';
-save();
-if(seconds<=0){
-stopTimer();
-sound();
-}
-},1000);
-}
-
-function pauseTimer(){
-stopTimer();
-save();
-}
-
-function resetTimer(){
-stopTimer();
-seconds=rounds[round].time;
-document.getElementById('clock').textContent=seconds;
-save();
-}
-
-function scoreStage(){
-stopTimer();
-stage='score';
-save();
-screen(`
-${header()}
-<div class="card">
-<h2>Кто заработал баллы?</h2>
-<p>Начислите баллы по правилам раунда.</p>
-<div id="scores"></div>
-</div>
-<button onclick="round++;roundIntro()">Следующий раунд →</button>
-<button class="secondary" onclick="showRound()">Вернуться к заданию</button>
-<button class="secondary" onclick="home()">Выйти с сохранением</button>
-`);
-renderScores();
-}
-
-function renderScores(){
-const area=document.getElementById('scores');
-area.replaceChildren();
-players.forEach((p,i)=>{
-const row=document.createElement('div');
-row.className='score';
-const name=document.createElement('span');
-name.textContent=p.name+' — '+p.score;
-const controls=document.createElement('div');
-controls.className='controls';
-[-1,1].forEach(n=>{
-const b=document.createElement('button');
-b.textContent=n===1?'+1':'−1';
-b.onclick=()=>{
-players[i].score=Math.max(0,players[i].score+n);
-save();
-renderScores();
-};
-controls.append(b);
-});
-row.append(name,controls);
-area.append(row);
-});
-}
-
-function resumeGame(){
-const s=load();
-if(!s){home();return}
-players=s.players;
-round=s.round;
-seconds=s.seconds;
-stage=s.stage;
-if(round>=rounds.length||stage==='finish')finish();
-else if(stage==='score')scoreStage();
-else if(stage==='task')showRound();
-else roundIntro();
-}
-
-function finish(){
-stopTimer();
-stage='finish';
-save();
-const sorted=[...players].sort((a,b)=>b.score-a.score);
-screen(`
-<div class="tag">ФИНАЛ ШОУ</div>
-<h1>🏆 Допуск получен!</h1>
-<div class="card">
-<h2 id="winner"></h2>
-<div id="results"></div>
-</div>
-<div class="card">
-<div class="video">Здесь будет финальное видео ведущего</div>
-<p>Поздравляем! Испытания пройдены.</p>
-</div>
-<button onclick="setup()">Играть ещё раз</button>
-<button class="secondary" onclick="home()">Главное меню</button>
-`);
-document.getElementById('winner').textContent=
-'Победители: '+sorted.filter(p=>p.score===sorted[0].score).map(p=>p.name).join(', ');
-const results=document.getElementById('results');
-sorted.forEach(p=>{
-const line=document.createElement('p');
-line.textContent=p.name+' — '+p.score+' баллов';
-results.append(line);
-});
-}
-
-home();
+restart.onclick = () => home();
+home(false);
 </script>
 </body>
 </html>
