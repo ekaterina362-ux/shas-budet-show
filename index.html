@@ -23,7 +23,8 @@ button.alt{background:#3b2056;border-color:#a882c6;color:#fff7ed}
 button:focus-visible,.button:focus-visible{outline:3px solid white;outline-offset:3px}
 button:disabled{opacity:.6;cursor:default}
 #clock{display:block;color:var(--gold);font:700 clamp(38px,8vh,64px)/1 Georgia,serif;font-variant-numeric:tabular-nums;margin:12px auto}
-#cards button{flex:1;min-width:80px;max-width:170px;min-height:94px;background:linear-gradient(140deg,#692e90,#2d124a);border-color:#e4bc73;color:var(--gold)}
+video{display:block;width:100%;max-height:58dvh;margin:16px auto;border-radius:12px;background:#10051f}
+#challenge span{display:block;color:var(--muted);font-size:.6em;margin-top:8px}
 [hidden]{display:none!important}
 footer{margin-top:24px;padding:14px 0;color:var(--muted);font-size:15px;text-align:center}
 footer a{color:var(--gold);overflow-wrap:anywhere}
@@ -50,11 +51,6 @@ footer a{color:var(--gold);overflow-wrap:anywhere}
 const purchaseUrl = '';
 const screen = document.querySelector('#screen');
 const restart = document.querySelector('#restart');
-const predictions = [
-  'В 2027-м кто-то скажет «я на пять минут» и действительно вернётся через пять минут. Запомни этот день.',
-  'В 2027-м ты случайно скажешь тост, который потом будут цитировать на каждом празднике.',
-  'В 2027-м твой самый удачный план начнётся со слов «да ладно, попробуем».'
-];
 let timerId;
 let sold = false;
 
@@ -69,10 +65,6 @@ function stopTimer() {
   timerId = undefined;
 }
 
-function heading(step, title) {
-  return `<div id="step">${step} из 3</div><h2 id="heading" tabindex="-1">${title}</h2>`;
-}
-
 function home(focus = true) {
   restart.hidden = true;
   sold = false;
@@ -83,89 +75,82 @@ function home(focus = true) {
     <p>В полной версии — видеозадания, таймеры, секретные предсказания и именные дипломы.</p>
     <p class="price">Полная игра · 1&nbsp;490 ₽</p>
     <div class="row"><button id="start">Попробовать бесплатно</button></div>
-    <p>Демо на 3–5 минут. Продажи полной версии пока закрыты.</p>
+    <p>Демо на 1–2 минуты. Продажи полной версии пока закрыты.</p>
     <details class="terms">
       <summary>Как будет работать доступ к полной игре</summary>
       <p>После запуска продаж и подтверждения оплаты ссылка будет доступна на экране и придёт на email. Для входа будет использоваться код из письма.</p>
       <p>Играть можно сколько угодно раз, пока работает онлайн-сервис. Одновременно доступно одно устройство.</p>
     </details>
   `, focus);
-  document.querySelector('#start').onclick = vote;
+  document.querySelector('#start').onclick = () => playClip(false);
 }
 
-function vote() {
+const clips = ['aliens-1.mp4', 'aliens-2.mp4'];
+
+function playClip(afterAnswer) {
   restart.hidden = false;
-  show(heading(1, 'Сдать своих') + `
-    <p>На счёт три все одновременно показывают на того, кому больше всего подходит вопрос. На себя тоже можно.</p>
-    <p id="challenge">Кто первым скажет «давайте без конкурсов», а потом потребует реванш?</p>
-    <div class="row"><button id="next">Проголосовали</button></div>
+  show(`
+    <h2 id="heading" tabindex="-1">Переговоры с инопланетянами</h2>
+    <video id="clip" src="${clips[Number(afterAnswer)]}" controls playsinline preload="auto" aria-label="${afterAnswer ? 'Второй ролик с инопланетянами' : 'Вступление инопланетян'}"></video>
+    <p id="videoStatus" role="status"></p>
+    <div class="row"><button id="nextClip" class="alt">Пропустить видео</button></div>
   `);
-  document.querySelector('#next').onclick = sales;
+  const video = document.querySelector('#clip');
+  const next = afterAnswer ? finish : rules;
+  const nextButton = document.querySelector('#nextClip');
+  video.onended = () => {
+    nextButton.textContent = afterAnswer ? 'Посмотреть итог' : 'Перейти к заданию';
+    nextButton.focus();
+  };
+  video.onerror = () => {
+    document.querySelector('#videoStatus').textContent = 'Видео не загрузилось. Нажмите кнопку под плеером, чтобы продолжить.';
+  };
+  nextButton.onclick = next;
+  video.play().catch(() => {
+    if (video.isConnected && !video.error) {
+      document.querySelector('#videoStatus').textContent = 'Нажмите «Воспроизвести».';
+    }
+  });
+  video.onplaying = () => { document.querySelector('#videoStatus').textContent = ''; };
 }
 
-function sales() {
-  show(heading(2, 'Продай эту хрень') + `
-    <p>Выберите одного продавца. У него 20 секунд, чтобы убедить остальных купить товар.</p>
-    <p id="challenge">Будильник, который первым сдаётся и говорит: «Ладно, спи».</p>
+function rules() {
+  show(`
+    <h2 id="heading" tabindex="-1">Объясни это инопланетянам</h2>
+    <p>Один игрок берёт телефон. Остальные смотрят в сторону и угадывают вслух.</p>
+    <p>У вас 20 секунд. Объясните слово без самого слова, однокоренных и трёх запретных подсказок.</p>
+    <div class="row"><button id="ready">Показать слово и запустить таймер</button></div>
+  `);
+  document.querySelector('#ready').onclick = challenge;
+}
+
+function challenge() {
+  show(`
+    <h2 id="heading" tabindex="-1">Слово переговорщика</h2>
+    <p id="challenge">Отпуск<span>Запрещено: отдых · работа · море</span></p>
     <output id="clock" aria-label="Секунд осталось">20</output>
     <p id="timerStatus" role="status"></p>
-    <div class="row" id="timerControls"><button id="startTimer">Запустить таймер</button></div>
-    <div class="row" id="verdict" hidden><button id="yes">Берём!</button><button id="no" class="alt">Не берём</button></div>
+    <div class="row"><button id="yes">Угадали!</button><button id="no" class="alt" hidden>Не угадали</button></div>
   `);
   const clock = document.querySelector('#clock');
-  const start = document.querySelector('#startTimer');
-  start.onclick = () => {
-    start.disabled = true;
-    const end = Date.now() + 20000;
-    timerId = setInterval(() => {
-      const remaining = Math.max(0, Math.ceil((end - Date.now()) / 1000));
-      clock.value = remaining;
-      if (remaining === 0) {
-        stopTimer();
-        document.querySelector('#timerStatus').textContent = 'Время вышло. Компания, покупаем?';
-        document.querySelector('#timerControls').hidden = true;
-        document.querySelector('#verdict').hidden = false;
-        document.querySelector('#yes').focus();
-      }
-    }, 100);
-  };
-  document.querySelector('#yes').onclick = () => { sold = true; cards(); };
-  document.querySelector('#no').onclick = () => { sold = false; cards(); };
-}
-
-function cards() {
-  show(heading(3, 'Секретное предсказание') + `
-    <p>Выберите одну карточку от имени всей компании.</p>
-    <div class="row" id="cards">
-      <button data-card="0">Карта 1</button>
-      <button data-card="1">Карта 2</button>
-      <button data-card="2">Карта 3</button>
-    </div>
-    <p id="challenge" tabindex="-1" hidden></p>
-    <div class="row"><button id="finish" hidden>Посмотреть итог</button></div>
-  `);
-  const shuffled = [...predictions];
-  for (let i = shuffled.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-  }
-  document.querySelectorAll('[data-card]').forEach(button => {
-    button.onclick = () => {
-      const prediction = document.querySelector('#challenge');
-      prediction.textContent = shuffled[Number(button.dataset.card)];
-      prediction.hidden = false;
-      document.querySelector('#cards').hidden = true;
-      document.querySelector('#finish').hidden = false;
-      prediction.focus();
-    };
-  });
-  document.querySelector('#finish').onclick = finish;
+  const end = Date.now() + 20000;
+  document.querySelector('#yes').onclick = () => { sold = true; playClip(true); };
+  document.querySelector('#no').onclick = () => { sold = false; playClip(true); };
+  timerId = setInterval(() => {
+    const remaining = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+    clock.value = remaining;
+    if (remaining === 0) {
+      stopTimer();
+      document.querySelector('#timerStatus').textContent = 'Время вышло. Успели угадать?';
+      document.querySelector('#no').hidden = false;
+    }
+  }, 100);
 }
 
 function finish() {
   show(`
     <h2 id="heading" tabindex="-1">Демо пройдено!</h2>
-    <p id="challenge">${sold ? 'Комиссия одобрила сделку.' : 'Комиссия отправила товар на доработку.'}</p>
+    <p id="challenge">${sold ? 'Переговоры прошли успешно.' : 'Инопланетяне просят ещё одну попытку.'}</p>
     <div id="info">
       <h2>Полная игра · 1&nbsp;490 ₽</h2>
       <p>Шесть раундов для 3–12 игроков, видеозадания, личные предсказания и именные дипломы в финале.</p>
