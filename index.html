@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>2027. Допуск получен? — демоверсия</title>
+<title>Щас будет шоу! — 2027. Допуск получен?</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--gold:#ffda8b;--muted:#e4cee9}
@@ -25,13 +25,23 @@ button:disabled{opacity:.6;cursor:default}
 #clock{display:block;color:var(--gold);font:700 clamp(38px,8vh,64px)/1 Georgia,serif;font-variant-numeric:tabular-nums;margin:12px auto}
 #cards button{flex:1;min-width:80px;max-width:170px;min-height:94px;background:linear-gradient(140deg,#692e90,#2d124a);border-color:#e4bc73;color:var(--gold)}
 [hidden]{display:none!important}
+footer{margin-top:24px;padding:14px 0;color:var(--muted);font-size:15px;text-align:center}
+footer a{color:var(--gold);overflow-wrap:anywhere}
+.price{font-weight:750;color:var(--gold);font-size:1.55rem}
+.terms{max-width:540px;margin:20px auto 0;text-align:left;color:var(--muted)}
+.terms summary{color:#fff7ed;cursor:pointer;padding:6px 0}
 #info{border-top:1px solid #885e9c;margin-top:24px;padding-top:12px}
 </style>
 </head>
 <body>
 <main>
-<header><span>ЩАС БУДЕТ ШОУ!</span><button id="restart" class="alt" hidden>Начать заново</button></header>
+<header><button id="restart" class="alt" hidden>Начать заново</button></header>
 <section id="screen" aria-labelledby="heading"></section>
+<footer>
+  <div>ИП Зволь Екатерина Максимовна</div>
+  <div>ИНН 381114828504 · ОГРНИП 321385000112811</div>
+  <div>Поддержка покупателей · <a href="mailto:Ekaterina656@yandex.ru">Ekaterina656@yandex.ru</a></div>
+</footer>
 </main>
 <script>
 'use strict';
@@ -67,10 +77,18 @@ function home(focus = true) {
   restart.hidden = true;
   sold = false;
   show(`
-    <h1 id="heading" tabindex="-1">2027.<br>Допуск получен?</h1>
-    <p>Новогодняя игра для компании. Соберитесь у одного экрана и пройдите три испытания комиссии.</p>
+    <h1 id="heading" tabindex="-1">Щас будет шоу!</h1>
+    <h2>2027. Допуск получен?</h2>
+    <p>Новогодняя онлайн-игра для 3–12 человек. Подключите один экран на всю компанию и пройдите шесть испытаний комиссии.</p>
+    <p>В полной версии — видеозадания, таймеры, секретные предсказания и именные дипломы.</p>
+    <p class="price">Полная игра · 1&nbsp;490 ₽</p>
     <div class="row"><button id="start">Попробовать бесплатно</button></div>
-    <p>Около 3–5 минут · от 3 человек</p>
+    <p>Демо на 3–5 минут. Продажи полной версии пока закрыты.</p>
+    <details class="terms">
+      <summary>Как будет работать доступ к полной игре</summary>
+      <p>После запуска продаж и подтверждения оплаты ссылка будет доступна на экране и придёт на email. Для входа будет использоваться код из письма.</p>
+      <p>Играть можно сколько угодно раз, пока работает онлайн-сервис. Одновременно доступно одно устройство.</p>
+    </details>
   `, focus);
   document.querySelector('#start').onclick = vote;
 }
@@ -149,7 +167,7 @@ function finish() {
     <h2 id="heading" tabindex="-1">Демо пройдено!</h2>
     <p id="challenge">${sold ? 'Комиссия одобрила сделку.' : 'Комиссия отправила товар на доработку.'}</p>
     <div id="info">
-      <h2>Полная игра</h2>
+      <h2>Полная игра · 1&nbsp;490 ₽</h2>
       <p>Шесть раундов для 3–12 игроков, видеозадания, личные предсказания и именные дипломы в финале.</p>
       <div class="row" id="purchase"></div>
       <div class="row"><button class="alt" id="again">Сыграть ещё раз</button></div>
