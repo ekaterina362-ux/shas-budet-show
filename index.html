@@ -31,6 +31,7 @@ footer a{color:var(--gold);overflow-wrap:anywhere}
 .price{font-weight:750;color:var(--gold);font-size:1.55rem}
 .terms{max-width:540px;margin:20px auto 0;text-align:left;color:var(--muted)}
 .terms summary{color:#fff7ed;cursor:pointer;padding:6px 0}
+.answers{display:grid;gap:10px;max-width:640px;margin:20px auto 0}.answers button{text-align:left}
 #info{border-top:1px solid #885e9c;margin-top:24px;padding-top:12px}
 </style>
 </head>
@@ -51,23 +52,22 @@ footer a{color:var(--gold);overflow-wrap:anywhere}
 const purchaseUrl = '';
 const screen = document.querySelector('#screen');
 const restart = document.querySelector('#restart');
-let timerId;
-let sold = false;
+const answers = [
+  'Их заставят сделать поделку из шишек к понедельнику',
+  'С них начнут собирать по три тысячи на шторы',
+  'Их назначат организаторами выпускного на другой планете'
+];
+const correctAnswer = 1;
+let selectedAnswer = null;
 
 function show(markup, focus = true) {
-  stopTimer();
   screen.innerHTML = markup;
   if (focus) screen.querySelector('#heading').focus();
 }
 
-function stopTimer() {
-  clearInterval(timerId);
-  timerId = undefined;
-}
-
 function home(focus = true) {
   restart.hidden = true;
-  sold = false;
+  selectedAnswer = null;
   show(`
     <h1 id="heading" tabindex="-1">Щас будет шоу!</h1>
     <h2>2027. Допуск получен?</h2>
@@ -90,16 +90,16 @@ const clips = ['aliens-1.mp4', 'aliens-2.mp4'];
 function playClip(afterAnswer) {
   restart.hidden = false;
   show(`
-    <h2 id="heading" tabindex="-1">Переговоры с инопланетянами</h2>
+    <h2 id="heading" tabindex="-1">${afterAnswer ? 'Развязка' : 'Инопланетяне и родительский чат'}</h2>
     <video id="clip" src="${clips[Number(afterAnswer)]}" controls playsinline preload="auto" aria-label="${afterAnswer ? 'Второй ролик с инопланетянами' : 'Вступление инопланетян'}"></video>
     <p id="videoStatus" role="status"></p>
     <div class="row"><button id="nextClip" class="alt">Пропустить видео</button></div>
   `);
   const video = document.querySelector('#clip');
-  const next = afterAnswer ? finish : rules;
+  const next = afterAnswer ? finish : question;
   const nextButton = document.querySelector('#nextClip');
   video.onended = () => {
-    nextButton.textContent = afterAnswer ? 'Посмотреть итог' : 'Перейти к заданию';
+    nextButton.textContent = afterAnswer ? 'Посмотреть итог' : 'Ответить на вопрос';
     nextButton.focus();
   };
   video.onerror = () => {
@@ -114,43 +114,28 @@ function playClip(afterAnswer) {
   video.onplaying = () => { document.querySelector('#videoStatus').textContent = ''; };
 }
 
-function rules() {
+function question() {
   show(`
-    <h2 id="heading" tabindex="-1">Объясни это инопланетянам</h2>
-    <p>Один игрок берёт телефон. Остальные смотрят в сторону и угадывают вслух.</p>
-    <p>У вас 20 секунд. Объясните слово без самого слова, однокоренных и трёх запретных подсказок.</p>
-    <div class="row"><button id="ready">Показать слово и запустить таймер</button></div>
+    <h2 id="heading" tabindex="-1">Что было дальше?!</h2>
+    <p>Инопланетяне и родительский чат</p>
+    <p>Выбери один вариант и посмотри развязку.</p>
+    <div class="answers">
+      ${answers.map((answer, index) => `<button class="alt" data-answer="${index}">${index + 1}. ${answer}</button>`).join('')}
+    </div>
   `);
-  document.querySelector('#ready').onclick = challenge;
-}
-
-function challenge() {
-  show(`
-    <h2 id="heading" tabindex="-1">Слово переговорщика</h2>
-    <p id="challenge">Отпуск<span>Запрещено: отдых · работа · море</span></p>
-    <output id="clock" aria-label="Секунд осталось">20</output>
-    <p id="timerStatus" role="status"></p>
-    <div class="row"><button id="yes">Угадали!</button><button id="no" class="alt" hidden>Не угадали</button></div>
-  `);
-  const clock = document.querySelector('#clock');
-  const end = Date.now() + 20000;
-  document.querySelector('#yes').onclick = () => { sold = true; playClip(true); };
-  document.querySelector('#no').onclick = () => { sold = false; playClip(true); };
-  timerId = setInterval(() => {
-    const remaining = Math.max(0, Math.ceil((end - Date.now()) / 1000));
-    clock.value = remaining;
-    if (remaining === 0) {
-      stopTimer();
-      document.querySelector('#timerStatus').textContent = 'Время вышло. Успели угадать?';
-      document.querySelector('#no').hidden = false;
-    }
-  }, 100);
+  document.querySelectorAll('[data-answer]').forEach(button => {
+    button.onclick = () => {
+      selectedAnswer = Number(button.dataset.answer);
+      playClip(true);
+    };
+  });
 }
 
 function finish() {
   show(`
     <h2 id="heading" tabindex="-1">Демо пройдено!</h2>
-    <p id="challenge">${sold ? 'Переговоры прошли успешно.' : 'Инопланетяне просят ещё одну попытку.'}</p>
+    <p id="challenge">${selectedAnswer === correctAnswer ? 'Угадали!' : 'В этот раз не угадали'}</p>
+    <p>Правильный ответ: <strong>${answers[correctAnswer]}</strong>.</p>
     <div id="info">
       <h2>Полная игра · 1&nbsp;490 ₽</h2>
       <p>Шесть раундов для 3–12 игроков, видеозадания, личные предсказания и именные дипломы в финале.</p>
