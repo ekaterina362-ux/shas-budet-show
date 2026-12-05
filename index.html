@@ -88,6 +88,7 @@ const answers = [
 const correctAnswer = 1;
 let selectedAnswer = null;
 let saleAccepted = false;
+let sloganReaction = null;
 let timer = null;
 
 function show(markup, focus = true) {
@@ -100,6 +101,7 @@ function home(focus = true) {
   restart.hidden = true;
   selectedAnswer = null;
   saleAccepted = false;
+  sloganReaction = null;
   show(`
     <h1 id="heading" tabindex="-1">Щас будет шоу!</h1>
     <h2>2027. Допуск получен?</h2>
@@ -125,7 +127,7 @@ function home(focus = true) {
 function hook() {
   restart.hidden = false;
   show(`
-    <h2 id="heading" tabindex="-1">Как продать трусы с подогревом на дровах за 20 секунд?</h2>
+    <h2 id="heading" tabindex="-1">А вы бы купили трусы с подогревом на дровах?</h2>
     <p>Да, это одно из испытаний комиссии. А сначала угадай, во что инопланетяне вляпались в родительском чате.</p>
     <div class="row"><button id="hosts">Включить шоу</button></div>
   `);
@@ -187,7 +189,33 @@ function riddleResult() {
   document.querySelector('#sales').onclick = sales;
 }
 
+const slogans = [
+  ['Пока другие ищут розетку, ты ищешь берёзу.', 'Комиссия берёт. Дрова уже нарубили.'],
+  ['Согревает даже отношения с бывшими.', 'Комиссия просит версию с защитой от бывших.'],
+  ['Одно полено — и можно выключать отопление.', 'Комиссия оформляет заказ на всю дачу.']
+];
+
 function sales() {
+  show(`
+    <h2 id="heading" tabindex="-1">Продай эту хрень</h2>
+    <img class="product" src="product05.PNG" alt="Трусы с подогревом на дровах" onerror="this.hidden=true">
+    <p id="challenge">Трусы с подогревом на дровах</p>
+    <p>Какой слоган заставит комиссию купить этот товар?</p>
+    <div class="answers">
+      ${slogans.map(([text], index) => `<button class="alt" data-slogan="${index}">${text}</button>`).join('')}
+    </div>
+    <div class="row"><button id="groupSale">Мы компанией — продать за 20 секунд</button></div>
+  `);
+  document.querySelectorAll('[data-slogan]').forEach(button => {
+    button.onclick = () => {
+      sloganReaction = slogans[Number(button.dataset.slogan)][1];
+      finish();
+    };
+  });
+  document.querySelector('#groupSale').onclick = timedSale;
+}
+
+function timedSale() {
   show(`
     <h2 id="heading" tabindex="-1">Продай эту хрень</h2>
     <img class="product" src="product05.PNG" alt="Трусы с подогревом на дровах" onerror="this.hidden=true">
@@ -222,7 +250,7 @@ function sales() {
 function finish() {
   show(`
     <h2 id="heading" tabindex="-1">Демо пройдено!</h2>
-    <p>${saleAccepted ? 'Сделка состоялась. Комиссия просит инструкцию по растопке.' : 'Сделка сорвалась. Комиссия решила дождаться модели на батарейках.'}</p>
+    <p>${sloganReaction ?? (saleAccepted ? 'Сделка состоялась. Комиссия просит инструкцию по растопке.' : 'Сделка сорвалась. Комиссия решила дождаться модели на батарейках.')}</p>
     <p id="challenge">Предсказание для вашей компании</p>
     <p>В 2027-м кто-то из вас скажет «давайте без конкурсов» и первым потребует реванш.</p>
     <div id="info">
