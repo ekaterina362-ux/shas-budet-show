@@ -31,7 +31,7 @@ footer a{color:var(--gold);overflow-wrap:anywhere}
 .price{font-weight:750;color:var(--gold);font-size:1.55rem}
 .terms{max-width:540px;margin:20px auto 0;text-align:left;color:var(--muted)}
 .terms summary{color:#fff7ed;cursor:pointer;padding:6px 0}
-.answers{display:grid;gap:10px;max-width:640px;margin:20px auto 0}.answers button{text-align:left}
+.game-details{max-width:570px;margin:20px auto;color:var(--muted);text-align:left;padding-left:1.35em}.game-details li+li{margin-top:7px}.hosts{color:#fff7ed}.answers{display:grid;gap:10px;max-width:640px;margin:20px auto 0}.answers button{text-align:left}
 #info{border-top:1px solid #885e9c;margin-top:24px;padding-top:12px}
 </style>
 </head>
@@ -71,8 +71,13 @@ function home(focus = true) {
   show(`
     <h1 id="heading" tabindex="-1">Щас будет шоу!</h1>
     <h2>2027. Допуск получен?</h2>
-    <p>Новогодняя онлайн-игра для 3–12 человек. Подключите один экран на всю компанию и пройдите шесть испытаний комиссии.</p>
-    <p>В полной версии — видеозадания, таймеры, секретные предсказания и именные дипломы.</p>
+    <p>Новогоднее игровое шоу для 3–12 человек. Соберите компанию у одного экрана и пройдите шесть раундов, чтобы получить допуск в 2027 год.</p>
+    <p class="hosts">Шоу ведут <strong>Дед Мороз, Снегурочка и Снеговик Геннадий</strong>. Они появляются в видео, знакомят с правилами и объявляют итоги.</p>
+    <ul class="game-details">
+      <li>Голосуйте, кому из компании больше всего подходит вопрос, и угадывайте, чем закончатся видеозагадки.</li>
+      <li>Оправдывайтесь за 10 секунд, продавайте нелепые товары и объясняйте слова инопланетянам.</li>
+      <li>В финале каждый откроет секретное предсказание и получит именной диплом с баллами.</li>
+    </ul>
     <p class="price">Полная игра · 1&nbsp;490 ₽</p>
     <div class="row"><button id="start">Попробовать бесплатно</button></div>
     <p>Демо на 1–2 минуты. Продажи полной версии пока закрыты.</p>
@@ -138,7 +143,7 @@ function finish() {
     <p>Правильный ответ: <strong>${answers[correctAnswer]}</strong>.</p>
     <div id="info">
       <h2>Полная игра · 1&nbsp;490 ₽</h2>
-      <p>Шесть раундов для 3–12 игроков, видеозадания, личные предсказания и именные дипломы в финале.</p>
+      <p>Шесть раундов для 3–12 игроков ведут Дед Мороз, Снегурочка и Снеговик Геннадий. В финале каждый получит тайное предсказание и именной диплом.</p>
       <div class="row" id="purchase"></div>
       <div class="row"><button class="alt" id="again">Сыграть ещё раз</button></div>
     </div>
