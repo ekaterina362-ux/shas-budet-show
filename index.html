@@ -31,7 +31,7 @@ footer a{color:var(--gold);overflow-wrap:anywhere}
 .price{font-weight:750;color:var(--gold);font-size:1.55rem}
 .terms{max-width:540px;margin:20px auto 0;text-align:left;color:var(--muted)}
 .terms summary{color:#fff7ed;cursor:pointer;padding:6px 0}
-.game-details{max-width:570px;margin:20px auto;color:var(--muted);text-align:left;padding-left:1.35em}.game-details li+li{margin-top:7px}.hosts{color:#fff7ed}.answers{display:grid;gap:10px;max-width:640px;margin:20px auto 0}.answers button{text-align:left}
+.game-details{max-width:570px;margin:20px auto;color:var(--muted);text-align:left;padding-left:1.35em}.game-details li+li{margin-top:7px}.hosts{color:#fff7ed}.product{display:block;width:min(100%,560px);max-height:46dvh;object-fit:contain;margin:14px auto;border-radius:12px}.answers{display:grid;gap:10px;max-width:640px;margin:20px auto 0}.answers button{text-align:left}
 #info{border-top:1px solid #885e9c;margin-top:24px;padding-top:12px}
 </style>
 </head>
@@ -59,8 +59,11 @@ const answers = [
 ];
 const correctAnswer = 1;
 let selectedAnswer = null;
+let saleAccepted = false;
+let timer = null;
 
 function show(markup, focus = true) {
+  clearInterval(timer);
   screen.innerHTML = markup;
   if (focus) screen.querySelector('#heading').focus();
 }
@@ -68,6 +71,7 @@ function show(markup, focus = true) {
 function home(focus = true) {
   restart.hidden = true;
   selectedAnswer = null;
+  saleAccepted = false;
   show(`
     <h1 id="heading" tabindex="-1">Щас будет шоу!</h1>
     <h2>2027. Допуск получен?</h2>
@@ -80,31 +84,41 @@ function home(focus = true) {
     </ul>
     <p class="price">Полная игра · 1&nbsp;490 ₽</p>
     <div class="row"><button id="start">Попробовать бесплатно</button></div>
-    <p>Демо на 1–2 минуты. Продажи полной версии пока закрыты.</p>
+    <p>Демо на 3–5 минут. Продажи полной версии пока закрыты.</p>
     <details class="terms">
       <summary>Как будет работать доступ к полной игре</summary>
       <p>После запуска продаж и подтверждения оплаты ссылка будет доступна на экране и придёт на email. Для входа будет использоваться код из письма.</p>
       <p>Играть можно сколько угодно раз, пока работает онлайн-сервис. Одновременно доступно одно устройство.</p>
     </details>
   `, focus);
-  document.querySelector('#start').onclick = () => playClip(false);
+  document.querySelector('#start').onclick = hook;
+}
+
+function hook() {
+  restart.hidden = false;
+  show(`
+    <h2 id="heading" tabindex="-1">Как продать трусы с подогревом на дровах за 20 секунд?</h2>
+    <p>Да, это одно из испытаний комиссии. А сначала угадай, во что инопланетяне вляпались в родительском чате.</p>
+    <div class="row"><button id="hosts">Включить шоу</button></div>
+  `);
+  document.querySelector('#hosts').onclick = () => playClip(false, true);
 }
 
 const clips = ['aliens-1.mp4', 'aliens-2.mp4'];
 
-function playClip(afterAnswer) {
+function playClip(afterAnswer, hosts = false) {
   restart.hidden = false;
   show(`
-    <h2 id="heading" tabindex="-1">${afterAnswer ? 'Развязка' : 'Инопланетяне и родительский чат'}</h2>
-    <video id="clip" src="${clips[Number(afterAnswer)]}" controls playsinline preload="auto" aria-label="${afterAnswer ? 'Второй ролик с инопланетянами' : 'Вступление инопланетян'}"></video>
+    <h2 id="heading" tabindex="-1">${hosts ? 'Щас будет шоу!' : afterAnswer ? 'Развязка' : 'Инопланетяне и родительский чат'}</h2>
+    <video id="clip" src="${hosts ? 'demo-hosts-intro.mp4' : clips[Number(afterAnswer)]}" controls playsinline preload="auto" aria-label="${hosts ? 'Вступление ведущих' : afterAnswer ? 'Второй ролик с инопланетянами' : 'Вступление инопланетян'}"></video>
     <p id="videoStatus" role="status"></p>
     <div class="row"><button id="nextClip" class="alt">Пропустить видео</button></div>
   `);
   const video = document.querySelector('#clip');
-  const next = afterAnswer ? finish : question;
+  const next = hosts ? () => playClip(false) : afterAnswer ? riddleResult : question;
   const nextButton = document.querySelector('#nextClip');
   video.onended = () => {
-    nextButton.textContent = afterAnswer ? 'Посмотреть итог' : 'Ответить на вопрос';
+    nextButton.textContent = hosts ? 'К первому испытанию' : afterAnswer ? 'Проверить ответ' : 'Ответить на вопрос';
     nextButton.focus();
   };
   video.onerror = () => {
@@ -136,11 +150,53 @@ function question() {
   });
 }
 
+function riddleResult() {
+  show(`
+    <h2 id="heading" tabindex="-1">${selectedAnswer === correctAnswer ? 'Угадали!' : 'В этот раз не угадали'}</h2>
+    <p>Правильный ответ: <strong>${answers[correctAnswer]}</strong>.</p>
+    <div class="row"><button id="sales">К испытанию на продажу</button></div>
+  `);
+  document.querySelector('#sales').onclick = sales;
+}
+
+function sales() {
+  show(`
+    <h2 id="heading" tabindex="-1">Продай эту хрень</h2>
+    <img class="product" src="product05.PNG" alt="Трусы с подогревом на дровах" onerror="this.hidden=true">
+    <p id="challenge">Трусы с подогревом на дровах</p>
+    <p>Выберите одного продавца. У него 20 секунд, чтобы убедить остальных купить товар.</p>
+    <output id="clock" aria-label="Осталось секунд">20</output>
+    <div class="row"><button id="startTimer">Запустить таймер</button></div>
+    <p id="saleStatus" role="status"></p>
+    <div class="row" id="verdict" hidden><button id="buy">Берём!</button><button class="alt" id="pass">Не берём</button></div>
+  `);
+  const clock = document.querySelector('#clock');
+  const start = document.querySelector('#startTimer');
+  start.onclick = () => {
+    start.disabled = true;
+    const end = Date.now() + 20000;
+    timer = setInterval(() => {
+      const remaining = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+      clock.value = remaining;
+      if (remaining === 0) {
+        clearInterval(timer);
+        start.hidden = true;
+        document.querySelector('#saleStatus').textContent = 'Время вышло. Компания, берём?';
+        document.querySelector('#verdict').hidden = false;
+        document.querySelector('#buy').focus();
+      }
+    }, 100);
+  };
+  document.querySelector('#buy').onclick = () => { saleAccepted = true; finish(); };
+  document.querySelector('#pass').onclick = () => { saleAccepted = false; finish(); };
+}
+
 function finish() {
   show(`
     <h2 id="heading" tabindex="-1">Демо пройдено!</h2>
-    <p id="challenge">${selectedAnswer === correctAnswer ? 'Угадали!' : 'В этот раз не угадали'}</p>
-    <p>Правильный ответ: <strong>${answers[correctAnswer]}</strong>.</p>
+    <p>${saleAccepted ? 'Сделка состоялась. Комиссия просит инструкцию по растопке.' : 'Сделка сорвалась. Комиссия решила дождаться модели на батарейках.'}</p>
+    <p id="challenge">Предсказание для вашей компании</p>
+    <p>В 2027-м кто-то из вас скажет «давайте без конкурсов» и первым потребует реванш.</p>
     <div id="info">
       <h2>Полная игра · 1&nbsp;490 ₽</h2>
       <p>Шесть раундов для 3–12 игроков ведут Дед Мороз, Снегурочка и Снеговик Геннадий. В финале каждый получит тайное предсказание и именной диплом.</p>
