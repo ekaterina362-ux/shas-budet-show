@@ -76,8 +76,7 @@ footer a{color:var(--gold);overflow-wrap:anywhere}
 <script>
 'use strict';
 
-// Когда появится страница покупки, вставьте её полный HTTPS-адрес.
-const purchaseUrl = '';
+const purchaseUrl = 'https://play.shasbudetshow.ru/purchase';
 const screen = document.querySelector('#screen');
 const restart = document.querySelector('#restart');
 const answers = [
@@ -115,11 +114,14 @@ function home(focus = true) {
       <li>В финале каждый откроет секретное предсказание и получит именной диплом с баллами.</li>
     </ul>
     <p class="price">Полная игра · 1&nbsp;490 ₽</p>
-    <div class="row"><button id="start">Попробовать бесплатно</button></div>
-    <p>Демо на 3–5 минут. Продажи полной версии пока закрыты.</p>
+    <div class="row">
+      <a class="button" href="${purchaseUrl}">Купить игру</a>
+      <button id="start" class="alt">Попробовать бесплатно</button>
+    </div>
+    <p>Демо на 3–5 минут.</p>
     <details class="terms">
-      <summary>Как будет работать доступ к полной игре</summary>
-      <p>После запуска продаж и подтверждения оплаты ссылка будет доступна на экране и придёт на email. Для входа будет использоваться код из письма.</p>
+      <summary>Как получить доступ к полной игре</summary>
+      <p>После оплаты проверьте почту из заказа. На неё придёт код для входа в полную игру.</p>
       <p>Играть можно сколько угодно раз, пока работает онлайн-сервис. Одновременно доступно одно устройство.</p>
     </details>
   `, focus);
@@ -323,20 +325,10 @@ function finish() {
     <div id="info">
       <h2>Полная игра · 1&nbsp;490 ₽</h2>
       <p>Шесть раундов для 3–12 игроков ведут Дед Мороз, Снегурочка и Снеговик Геннадий. В финале каждый получит тайное предсказание и именной диплом.</p>
-      <div class="row" id="purchase"></div>
+      <div class="row"><a class="button" href="${purchaseUrl}">Купить игру</a></div>
       <div class="row"><button class="alt" id="again">Сыграть ещё раз</button></div>
     </div>
   `);
-  const purchase = document.querySelector('#purchase');
-  if (purchaseUrl.startsWith('https://')) {
-    const link = document.createElement('a');
-    link.className = 'button';
-    link.href = purchaseUrl;
-    link.textContent = 'Купить полную игру';
-    purchase.append(link);
-  } else {
-    purchase.textContent = 'Продажи полной версии скоро откроются.';
-  }
   document.querySelector('#again').onclick = () => home();
 }
 
