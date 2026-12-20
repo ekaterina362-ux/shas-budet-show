@@ -108,6 +108,19 @@ footer a { color: var(--gold); overflow-wrap: anywhere; }
 .gena-full-game h2 { margin: 0; }
 .gena-full-game .description { max-width: 52ch; }
 .gena-video-details { max-width: 580px; margin: 24px auto 0; }
+.reviews { max-width: 580px; margin: 22px auto 0; }
+.reviews h2 { margin: 0 0 9px; }
+.review-list { display: grid; gap: 8px; }
+.review-list article { padding: 10px 12px; border-radius: 9px; background: #fff3da; color: #28182e; }
+.review-list p { margin: 5px 0 0; color: inherit; overflow-wrap: anywhere; white-space: pre-wrap; font-family: Georgia, serif; font-style: italic; }
+.review-list strong { overflow-wrap: anywhere; }
+.review-compose summary { cursor: pointer; min-height: 44px; padding: 9px 0; color: var(--gold); font-weight: 700; }
+.review-compose form { display: grid; gap: 8px; }
+.review-compose label { display: grid; gap: 4px; }
+.review-compose input, .review-compose textarea { width: 100%; padding: 9px; border: 1px solid #8658a2; border-radius: 7px; background: #2d1841; color: #fff7ed; font: inherit; }
+.review-compose button { justify-self: start; cursor: pointer; }
+#review-status { margin-top: 6px; }
+#review-status:empty { display: none; }
 </style>
 <script>
 (() => {
@@ -215,6 +228,24 @@ for (const button of buttons) {
       </video>
     </section>
   </div>
+  <section class="reviews" aria-labelledby="reviews-title">
+    <h2 id="reviews-title">Отзывы</h2>
+    <div id="review-list" class="review-list"></div>
+    <details class="review-compose">
+      <summary>Написать отзыв</summary>
+      <form id="review-form">
+        <p>Ваш отзыв будет виден посетителям витрины.</p>
+        <label>Имя (необязательно)
+          <input name="name" maxlength="40" autocomplete="given-name">
+        </label>
+        <label>Отзыв
+          <textarea name="text" minlength="10" maxlength="500" rows="4" required placeholder="Расскажите, что вам запомнилось"></textarea>
+        </label>
+        <button class="button" type="submit">Опубликовать отзыв</button>
+      </form>
+    </details>
+    <p id="review-status" role="status"></p>
+  </section>
     <details class="terms">
       <summary>Как получить доступ к полной игре</summary>
       <p>После оплаты проверьте почту из заказа. На неё придёт код для входа в полную игру.</p>
@@ -274,6 +305,75 @@ for (const button of buttons) {
     }
     window.setTimeout(openCheckout, 250);
     window.ym(counterId, 'reachGoal', 'buy_game', {}, openCheckout);
+  });
+})();
+</script>
+<script>
+(() => {
+  const endpoint = 'https://play.shasbudetshow.ru/reviews';
+  const list = document.getElementById('review-list');
+  const form = document.getElementById('review-form');
+  const status = document.getElementById('review-status');
+  const submit = form.querySelector('button[type="submit"]');
+  let submissionId;
+  let loadRevision = 0;
+
+  function render(reviews) {
+    list.replaceChildren();
+    for (const review of reviews) {
+      const card = document.createElement('article');
+      const name = document.createElement('strong');
+      const text = document.createElement('p');
+      name.textContent = review.name;
+      text.textContent = review.text;
+      card.append(name, text);
+      list.append(card);
+    }
+  }
+
+  async function request(options) {
+    const response = await fetch(endpoint, options);
+    const payload = await response.json();
+    if (!response.ok) throw new Error(payload.error || 'Отзывы временно недоступны.');
+    return payload;
+  }
+
+  form.addEventListener('input', () => { submissionId = undefined; });
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const data = new FormData(form);
+    const text = data.get('text').trim();
+    if (text.length < 10) {
+      status.textContent = 'Напишите чуть подробнее, хотя бы 10 символов.';
+      return;
+    }
+    submissionId ||= crypto.randomUUID();
+    loadRevision++;
+    submit.disabled = true;
+    status.textContent = 'Публикуем отзыв…';
+    try {
+      const payload = await request({
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: submissionId, name: data.get('name'), text })
+      });
+      render(payload.reviews);
+      form.reset();
+      submissionId = undefined;
+      form.closest('details').open = false;
+      status.textContent = 'Отзыв опубликован. Спасибо!';
+    } catch (error) {
+      status.textContent = error instanceof TypeError ? 'Проверьте интернет и попробуйте ещё раз.' : error.message;
+    } finally {
+      submit.disabled = false;
+    }
+  });
+
+  const initialRevision = loadRevision;
+  request().then(payload => {
+    if (initialRevision === loadRevision) render(payload.reviews);
+  }).catch(() => {
+    if (initialRevision === loadRevision) status.textContent = 'Пока не удалось загрузить отзывы.';
   });
 })();
 </script>
