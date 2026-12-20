@@ -127,11 +127,11 @@ footer a { color: var(--gold); overflow-wrap: anywhere; }
 (() => {
   const price = document.getElementById('game-price');
   const start = Date.parse('2026-12-18T10:00:00+08:00');
-  const end = Date.parse('2026-12-20T10:00:00+08:00');
+  const end = Date.parse('2026-12-21T10:00:00+08:00');
   function showPrice() {
     const now = Date.now();
     price.innerHTML = now >= start && now < end
-      ? 'Полная игра · <s>1&nbsp;490 ₽</s> <strong>990 ₽</strong><br><span style="font-size:.65em">До 20 декабря, 10:00 по Иркутску</span>'
+      ? 'Полная игра · <s>1&nbsp;490 ₽</s> <strong>990 ₽</strong><br><span style="font-size:.65em">До 21 декабря, 10:00 по Иркутску</span>'
       : 'Полная игра · 1&nbsp;490 ₽';
     const next = now < start ? start : end;
     if (now < next) setTimeout(showPrice, Math.min(next - now, 2147483647));
